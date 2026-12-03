@@ -108,7 +108,7 @@ export const RandomTargetsDrawer: React.FC = () => {
         {
           key: "moverCount",
           label: "円の数",
-          desc: "移動する円の数 (1〜5)",
+          desc: "移動する円の数 (1〜10)",
         },
         {
           key: "fluctuation",

@@ -4,6 +4,7 @@ import {
   THEME_META_LIST,
   getThemeColorsForParams,
 } from "../constants/themes";
+import { MAX_MOVERS } from "../core/simulation/physics";
 import type {
   RandomTargets,
   SketchParameters,
@@ -71,7 +72,7 @@ export function buildRandomizedParameters(
   }
 
   if (targets.moverCount) {
-    next.moverCount = randInt(1, 5);
+    next.moverCount = randInt(1, MAX_MOVERS);
   }
 
   if (targets.fluctuation) {

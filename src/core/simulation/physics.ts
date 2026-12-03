@@ -2,7 +2,7 @@ import p5 from "p5";
 import { Mover } from "./mover";
 import { TangentEffect } from "./tangentEffect";
 
-export const MAX_MOVERS = 5;
+export const MAX_MOVERS = 10;
 
 export function createSafeMover(
   p: p5,

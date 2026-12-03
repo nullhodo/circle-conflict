@@ -2,6 +2,7 @@ import { useAtom } from "jotai";
 import { RotateCcwIcon, ShapesIcon } from "lucide-react";
 import type React from "react";
 import { THEME_META_LIST } from "../../constants/themes";
+import { MAX_MOVERS } from "../../core/simulation/physics";
 import { sketchParamsAtom } from "../../state/sketchStore";
 import type {
   SketchParamValue,
@@ -108,7 +109,7 @@ export const CustomParametersSection: React.FC<Props> = ({
             id="mover-count-slider"
             type="range"
             min="1"
-            max="5"
+            max={MAX_MOVERS}
             step="1"
             value={params.moverCount}
             onChange={(e) =>

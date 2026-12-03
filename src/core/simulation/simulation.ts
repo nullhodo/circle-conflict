@@ -21,7 +21,7 @@ export class CircleConflictSimulation {
   private arenaCenter: p5.Vector | null = null;
   private arenaRadius = 290;
   private baseRadius = 30;
-  private prevCount = 3;
+  private prevCount = 5;
   private initialized = false;
 
   public initMovers(p: p5, activeCount = this.prevCount): void {

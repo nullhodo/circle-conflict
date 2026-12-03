@@ -608,7 +608,7 @@ export const DEFAULT_SKETCH_PARAMETERS: SketchParameters = {
 
   // Circle conflict simulation parameters
   themeStyle: "eclipse",
-  moverCount: 3,
+  moverCount: 5,
   fluctuation: 0.0,
   vibrateString: true,
   impactResponsiveString: true,
