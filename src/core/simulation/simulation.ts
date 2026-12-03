@@ -1,6 +1,6 @@
 import p5 from "p5";
 import { resolveActiveTheme } from "../../constants/themes";
-import type { SketchParameters } from "../../types/sketch";
+import type { ArenaShape, SketchParameters } from "../../types/sketch";
 import { getLayoutMetrics } from "../renderers/layoutHelper";
 import { drawArena } from "./arenaRenderer";
 import type { Mover } from "./mover";
@@ -24,7 +24,11 @@ export class CircleConflictSimulation {
   private prevCount = 5;
   private initialized = false;
 
-  public initMovers(p: p5, activeCount = this.prevCount): void {
+  public initMovers(
+    p: p5,
+    activeCount = this.prevCount,
+    arenaShape: ArenaShape = "circle",
+  ): void {
     if (!this.arenaCenter) return;
     this.movers = [];
     this.tangents = [];
@@ -37,6 +41,7 @@ export class CircleConflictSimulation {
           this.arenaRadius,
           this.baseRadius,
           i,
+          arenaShape,
         ),
       );
     }
@@ -44,7 +49,11 @@ export class CircleConflictSimulation {
     this.initialized = true;
   }
 
-  private syncMoverCount(p: p5, newCount: number): void {
+  private syncMoverCount(
+    p: p5,
+    newCount: number,
+    arenaShape: ArenaShape,
+  ): void {
     const clamped = Math.max(1, Math.min(MAX_MOVERS, newCount));
     if (clamped > this.prevCount && this.arenaCenter) {
       for (let i = this.prevCount; i < clamped; i++) {
@@ -55,6 +64,7 @@ export class CircleConflictSimulation {
           this.arenaRadius,
           this.baseRadius,
           i,
+          arenaShape,
         );
       }
     }
@@ -112,11 +122,11 @@ export class CircleConflictSimulation {
     this.updateDimensions(width, height, params, this.initialized);
 
     if (!this.initialized) {
-      this.initMovers(p, params.moverCount);
+      this.initMovers(p, params.moverCount, params.arenaShape);
     }
 
     if (params.moverCount !== this.prevCount) {
-      this.syncMoverCount(p, params.moverCount);
+      this.syncMoverCount(p, params.moverCount, params.arenaShape);
     }
 
     const theme = resolveActiveTheme(params);
@@ -133,6 +143,7 @@ export class CircleConflictSimulation {
       this.arenaCenter.y,
       this.arenaRadius,
       theme,
+      params.arenaShape,
     );
 
     const count = Math.min(params.moverCount, this.movers.length);
@@ -159,6 +170,7 @@ export class CircleConflictSimulation {
         this.arenaCenter,
         this.arenaRadius,
         this.tangents,
+        params.arenaShape,
       );
     }
 
@@ -213,6 +225,7 @@ export class CircleConflictSimulation {
       targetCenter.y,
       targetArenaRadius,
       theme,
+      params.arenaShape,
     );
 
     if (!this.initialized || !this.arenaCenter || this.arenaRadius <= 0) {

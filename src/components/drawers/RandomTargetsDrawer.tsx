@@ -45,6 +45,7 @@ export const RandomTargetsDrawer: React.FC = () => {
       canvasPadding: enable,
       palette: enable,
       paletteShuffle: enable,
+      arenaShape: enable,
       themeStyle: enable,
       moverCount: enable,
       fluctuation: enable,
@@ -100,6 +101,11 @@ export const RandomTargetsDrawer: React.FC = () => {
       title: "シミュレーション & 意匠",
       icon: <PaintbrushIcon className="w-3.5 h-3.5" />,
       items: [
+        {
+          key: "arenaShape",
+          label: "フィールド形状",
+          desc: "円・正方形の境界形状を切り替え",
+        },
         {
           key: "themeStyle",
           label: "ビジュアルスタイル",

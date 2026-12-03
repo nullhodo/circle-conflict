@@ -300,7 +300,7 @@ const App: React.FC = () => {
 
         if (!currentBuffer || !prevBuffer) return;
 
-        const currentKey = `${currentParams.randomSeedValue}_${currentParams.themeStyle}_${currentParams.useCustomPalette}_${currentParams.paletteIndex}_${currentParams.backgroundColor}_${currentParams.moverCount}`;
+        const currentKey = `${currentParams.randomSeedValue}_${currentParams.arenaShape}_${currentParams.themeStyle}_${currentParams.useCustomPalette}_${currentParams.paletteIndex}_${currentParams.backgroundColor}_${currentParams.moverCount}`;
 
         // Trigger transition if key changed
         if (lastRenderKey !== "" && currentKey !== lastRenderKey) {

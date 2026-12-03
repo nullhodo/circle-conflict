@@ -607,6 +607,7 @@ export const DEFAULT_SKETCH_PARAMETERS: SketchParameters = {
   randomSeedValue: 12345,
 
   // Circle conflict simulation parameters
+  arenaShape: "circle",
   themeStyle: "eclipse",
   moverCount: 5,
   fluctuation: 0.0,

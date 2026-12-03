@@ -43,6 +43,8 @@ export type ThemeStyleId =
 
 export type ThemeGroup = "abstract" | "geometric";
 
+export type ArenaShape = "circle" | "square";
+
 export interface TangentPalette {
   glow: RgbColor;
   line: RgbColor;
@@ -146,6 +148,7 @@ export interface SketchParameters {
   randomSeedValue: number;
 
   // Circle Conflict Simulation Parameters
+  arenaShape: ArenaShape;
   themeStyle: ThemeStyleId;
   moverCount: number;
   fluctuation: number;
@@ -209,6 +212,7 @@ export interface RandomTargets {
   canvasPadding: boolean;
   palette: boolean;
   paletteShuffle: boolean;
+  arenaShape: boolean;
   themeStyle: boolean;
   moverCount: boolean;
   fluctuation: boolean;

@@ -45,6 +45,10 @@ export function buildRandomizedParameters(
     next.canvasPadding = Math.floor(randRange(10, 80));
   }
 
+  if (targets.arenaShape) {
+    next.arenaShape = randChoice(["circle", "square"]);
+  }
+
   if (targets.themeStyle) {
     const selected = randChoice(THEME_META_LIST);
     next.themeStyle = selected.id;

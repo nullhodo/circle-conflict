@@ -1,4 +1,5 @@
 import p5 from "p5";
+import type { ArenaShape } from "../../types/sketch";
 import { Mover } from "./mover";
 import { TangentEffect } from "./tangentEffect";
 
@@ -11,17 +12,26 @@ export function createSafeMover(
   arenaRadius: number,
   baseRadius: number,
   index = 0,
+  arenaShape: ArenaShape = "circle",
 ): Mover {
   const maxSpawnDist = Math.max(0, arenaRadius - baseRadius * 1.7);
   let pos = arenaCenter.copy();
 
   for (let attempt = 0; attempt < 250; attempt++) {
-    const angle = p.random(Math.PI * 2);
-    const distFromCenter = p.random(0, maxSpawnDist);
-    const candidate = new p5.Vector(
-      arenaCenter.x + Math.cos(angle) * distFromCenter,
-      arenaCenter.y + Math.sin(angle) * distFromCenter,
-    );
+    const candidate =
+      arenaShape === "square"
+        ? new p5.Vector(
+            arenaCenter.x + p.random(-maxSpawnDist, maxSpawnDist),
+            arenaCenter.y + p.random(-maxSpawnDist, maxSpawnDist),
+          )
+        : (() => {
+            const angle = p.random(Math.PI * 2);
+            const distFromCenter = p.random(0, maxSpawnDist);
+            return new p5.Vector(
+              arenaCenter.x + Math.cos(angle) * distFromCenter,
+              arenaCenter.y + Math.sin(angle) * distFromCenter,
+            );
+          })();
 
     let overlapped = false;
     for (const other of existingMovers) {
@@ -95,7 +105,88 @@ export function resolveArenaCollision(
   arenaCenter: p5.Vector,
   arenaRadius: number,
   tangents: TangentEffect[],
+  arenaShape: ArenaShape = "circle",
 ): void {
+  if (arenaShape === "square") {
+    const minX = arenaCenter.x - arenaRadius;
+    const maxX = arenaCenter.x + arenaRadius;
+    const minY = arenaCenter.y - arenaRadius;
+    const maxY = arenaCenter.y + arenaRadius;
+
+    if (mover.pos.x - mover.r < minX) {
+      mover.pos.x = minX + mover.r;
+      if (mover.vel.x < 0) {
+        const impactSpeed = Math.abs(mover.vel.x);
+        mover.vel.x = -mover.vel.x;
+        mover.triggerImpact();
+        tangents.push(
+          new TangentEffect(
+            new p5.Vector(minX, mover.pos.y),
+            new p5.Vector(0, 1),
+            arenaRadius * 0.5,
+            arenaRadius,
+            "arena",
+            impactSpeed,
+          ),
+        );
+      }
+    } else if (mover.pos.x + mover.r > maxX) {
+      mover.pos.x = maxX - mover.r;
+      if (mover.vel.x > 0) {
+        const impactSpeed = Math.abs(mover.vel.x);
+        mover.vel.x = -mover.vel.x;
+        mover.triggerImpact();
+        tangents.push(
+          new TangentEffect(
+            new p5.Vector(maxX, mover.pos.y),
+            new p5.Vector(0, 1),
+            arenaRadius * 0.5,
+            arenaRadius,
+            "arena",
+            impactSpeed,
+          ),
+        );
+      }
+    }
+
+    if (mover.pos.y - mover.r < minY) {
+      mover.pos.y = minY + mover.r;
+      if (mover.vel.y < 0) {
+        const impactSpeed = Math.abs(mover.vel.y);
+        mover.vel.y = -mover.vel.y;
+        mover.triggerImpact();
+        tangents.push(
+          new TangentEffect(
+            new p5.Vector(mover.pos.x, minY),
+            new p5.Vector(1, 0),
+            arenaRadius * 0.5,
+            arenaRadius,
+            "arena",
+            impactSpeed,
+          ),
+        );
+      }
+    } else if (mover.pos.y + mover.r > maxY) {
+      mover.pos.y = maxY - mover.r;
+      if (mover.vel.y > 0) {
+        const impactSpeed = Math.abs(mover.vel.y);
+        mover.vel.y = -mover.vel.y;
+        mover.triggerImpact();
+        tangents.push(
+          new TangentEffect(
+            new p5.Vector(mover.pos.x, maxY),
+            new p5.Vector(1, 0),
+            arenaRadius * 0.5,
+            arenaRadius,
+            "arena",
+            impactSpeed,
+          ),
+        );
+      }
+    }
+    return;
+  }
+
   const fromCenter = p5.Vector.sub(mover.pos, arenaCenter);
   const distFromCenter = fromCenter.mag();
 

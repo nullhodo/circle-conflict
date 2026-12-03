@@ -1,5 +1,10 @@
 import { useAtom } from "jotai";
-import { RotateCcwIcon, ShapesIcon } from "lucide-react";
+import {
+  CircleIcon,
+  RotateCcwIcon,
+  ShapesIcon,
+  SquareIcon,
+} from "lucide-react";
 import type React from "react";
 import { THEME_META_LIST } from "../../constants/themes";
 import { MAX_MOVERS } from "../../core/simulation/physics";
@@ -97,6 +102,43 @@ export const CustomParametersSection: React.FC<Props> = ({
       </div>
 
       <div className="space-y-2.5 pt-2 border-t border-gray-200/60">
+        {/* Arena Shape Selector */}
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-[11px] text-gray-600 font-medium">
+            フィールド形状
+          </span>
+          <fieldset
+            className="grid grid-cols-2 gap-1"
+            aria-label="フィールド形状"
+          >
+            <button
+              type="button"
+              aria-pressed={params.arenaShape === "circle"}
+              onClick={() => onParamChange("arenaShape", "circle")}
+              className={`inline-flex items-center justify-center gap-1 px-2.5 py-1 rounded text-[11px] font-medium transition cursor-pointer border ${
+                params.arenaShape === "circle"
+                  ? "bg-gray-900 text-white border-gray-900 shadow-xs"
+                  : "bg-white/70 hover:bg-white/95 text-gray-800 border-gray-300/80"
+              }`}
+            >
+              <CircleIcon className="w-3 h-3" />円
+            </button>
+            <button
+              type="button"
+              aria-pressed={params.arenaShape === "square"}
+              onClick={() => onParamChange("arenaShape", "square")}
+              className={`inline-flex items-center justify-center gap-1 px-2.5 py-1 rounded text-[11px] font-medium transition cursor-pointer border ${
+                params.arenaShape === "square"
+                  ? "bg-gray-900 text-white border-gray-900 shadow-xs"
+                  : "bg-white/70 hover:bg-white/95 text-gray-800 border-gray-300/80"
+              }`}
+            >
+              <SquareIcon className="w-3 h-3" />
+              正方形
+            </button>
+          </fieldset>
+        </div>
+
         {/* Mover Count Slider */}
         <div className="space-y-1">
           <div className="flex justify-between text-[11px] text-gray-600 font-medium">

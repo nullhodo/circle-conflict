@@ -119,6 +119,7 @@ export function useSketchHandlers(
       rearrangeSimulation(
         p5InstanceRef.current,
         paramsRef.current.moverCount,
+        paramsRef.current.arenaShape,
       );
     }
   };
@@ -220,7 +221,11 @@ export function useSketchHandlers(
     pushHistory(nextParams);
 
     if (randomTargetsRef.current.randomSeed && p5InstanceRef.current) {
-      rearrangeSimulation(p5InstanceRef.current, nextParams.moverCount);
+      rearrangeSimulation(
+        p5InstanceRef.current,
+        nextParams.moverCount,
+        nextParams.arenaShape,
+      );
     }
   };
 

@@ -7,6 +7,7 @@ const DEFAULT_RANDOM_TARGETS: RandomTargets = {
   canvasPadding: false,
   palette: false,
   paletteShuffle: false,
+  arenaShape: true,
   themeStyle: true,
   moverCount: true,
   fluctuation: true,

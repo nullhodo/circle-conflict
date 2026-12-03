@@ -1,5 +1,5 @@
 import type p5 from "p5";
-import type { SketchParameters } from "../types/sketch";
+import type { ArenaShape, SketchParameters } from "../types/sketch";
 import { CircleConflictSimulation } from "./simulation/simulation";
 
 const sharedSimulation = new CircleConflictSimulation();
@@ -7,8 +7,12 @@ const sharedSimulation = new CircleConflictSimulation();
 /**
  * Re-initializes all moving circles and active tangent effects.
  */
-export function rearrangeSimulation(p: p5, moverCount: number): void {
-  sharedSimulation.initMovers(p, moverCount);
+export function rearrangeSimulation(
+  p: p5,
+  moverCount: number,
+  arenaShape: ArenaShape = "circle",
+): void {
+  sharedSimulation.initMovers(p, moverCount, arenaShape);
 }
 
 /**
