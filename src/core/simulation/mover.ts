@@ -18,6 +18,7 @@ export class Mover {
   public index: number;
   public trail: p5.Vector[];
   public impactFlash: number;
+  public lookDir: p5.Vector;
 
   constructor(
     pos: p5.Vector,
@@ -34,6 +35,8 @@ export class Mover {
     this.index = index;
     this.trail = [];
     this.impactFlash = 0;
+    this.lookDir =
+      vel.magSq() > 1e-8 ? vel.copy().normalize() : new p5.Vector(1, 0);
   }
 
   public triggerImpact(): void {
@@ -57,6 +60,12 @@ export class Mover {
       this.trail.shift();
     }
     this.pos.add(this.vel);
+    if (this.vel.magSq() > 1e-8) {
+      const targetDir = this.vel.copy().normalize();
+      const smoothFactor = 0.16;
+      this.lookDir.x += (targetDir.x - this.lookDir.x) * smoothFactor;
+      this.lookDir.y += (targetDir.y - this.lookDir.y) * smoothFactor;
+    }
     this.impactFlash *= 0.87;
     if (this.impactFlash < 0.01) {
       this.impactFlash = 0;
@@ -98,6 +107,7 @@ export class Mover {
     );
     cloned.r = this.r * scaleRatio;
     cloned.impactFlash = this.impactFlash;
+    cloned.lookDir = this.lookDir.copy();
     cloned.trail = this.trail.map((pt) =>
       p5.Vector.add(
         newCenter,
@@ -113,12 +123,21 @@ export class Mover {
   ): void {
     drawMoverTrail(ctx, this.trail, theme, this.index);
 
+    const velAngle = this.vel.heading();
+    const lookMag = this.lookDir.mag();
+    const localAngle =
+      lookMag > 1e-6 ? this.lookDir.heading() - velAngle : 0;
+    const localLook = {
+      x: lookMag * Math.cos(localAngle),
+      y: lookMag * Math.sin(localAngle),
+    };
+
     ctx.save();
     ctx.translate(this.pos.x, this.pos.y);
-    ctx.rotate(this.vel.heading());
+    ctx.rotate(velAngle);
 
     drawCircleBody(ctx, this.r, this.impactFlash, theme, this.index);
-    drawDirectionIndicator(ctx, this.r, theme, this.index);
+    drawDirectionIndicator(ctx, this.r, theme, this.index, localLook);
 
     ctx.restore();
   }

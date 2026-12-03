@@ -23,6 +23,7 @@ type DirectionDrawer = (
   r: number,
   theme: ThemeDefinition,
   index: number,
+  localLook: Point2D,
 ) => void;
 
 function fillImpactOverlay(
@@ -529,10 +530,14 @@ const DIRECTION_DRAWERS: Record<ThemeStyleId, DirectionDrawer> = {
     ctx.fill();
   },
 
-  eclipse: (ctx, r, theme) => {
+  eclipse: (ctx, r, theme, _index, localLook) => {
     const lunarLight = theme.lunarLight ?? theme.moverStroke;
     const lunarMid = theme.lunarMid ?? theme.trailColor;
     const lunarShadow = theme.lunarShadow ?? theme.moverFillOuter;
+
+    const lx = localLook.x;
+    const ly = localLook.y;
+    const mag = Math.min(1, Math.hypot(lx, ly));
 
     ctx.save();
     ctx.beginPath();
@@ -540,16 +545,16 @@ const DIRECTION_DRAWERS: Record<ThemeStyleId, DirectionDrawer> = {
     ctx.clip();
 
     const moonGrad = ctx.createRadialGradient(
-      r * 0.65,
-      0,
+      lx * r * 0.65,
+      ly * r * 0.65,
       r * 0.08,
-      r * 0.2,
-      0,
-      r * 1.15,
+      lx * r * 0.2,
+      ly * r * 0.2,
+      r * (1.15 + (1 - mag) * 0.25),
     );
     moonGrad.addColorStop(0, rgbStr(lunarLight));
     moonGrad.addColorStop(0.55, rgbStr(lunarMid));
-    moonGrad.addColorStop(1, rgba(lunarMid, 0.2));
+    moonGrad.addColorStop(1, rgba(lunarMid, 0.2 + (1 - mag) * 0.35));
 
     ctx.beginPath();
     ctx.arc(0, 0, r, 0, Math.PI * 2);
@@ -557,7 +562,7 @@ const DIRECTION_DRAWERS: Record<ThemeStyleId, DirectionDrawer> = {
     ctx.fill();
 
     ctx.beginPath();
-    ctx.arc(-r * 0.24, 0, r * 0.92, 0, Math.PI * 2);
+    ctx.arc(-lx * r * 0.24, -ly * r * 0.24, r * 0.92, 0, Math.PI * 2);
     ctx.fillStyle = rgbStr(lunarShadow);
     ctx.fill();
     ctx.restore();
@@ -1278,8 +1283,9 @@ export function drawDirectionIndicator(
   r: number,
   theme: ThemeDefinition,
   index: number,
+  localLook: Point2D = { x: 1, y: 0 },
 ): void {
   const drawer =
     DIRECTION_DRAWERS[theme.style] ?? DIRECTION_DRAWERS.bauhaus;
-  drawer(ctx, r, theme, index);
+  drawer(ctx, r, theme, index, localLook);
 }
