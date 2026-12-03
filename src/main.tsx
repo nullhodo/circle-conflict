@@ -6,6 +6,7 @@ import { useEffect, useRef } from "react";
 import ReactDOM from "react-dom/client";
 import { ControlPanel } from "./components/ControlPanel";
 import { RecordingOverlay } from "./components/RecordingOverlay";
+import { resolveActiveTheme } from "./constants/themes";
 import {
   exportHighResImage,
   exportJsonSettings,
@@ -37,6 +38,7 @@ import {
   sketchParamsAtom,
   targetLoopsCountAtom,
 } from "./state/sketchStore";
+import { rgbToHex } from "./utils/colorUtils";
 
 // Initialize p5 SVG plugin
 p5Svg(p5);
@@ -101,6 +103,8 @@ const App: React.FC = () => {
 
   const {
     handleParamChange,
+    handleSelectTheme,
+    handleRearrange,
     handleApplyPalette,
     handlePickRandomPalette,
     handleShufflePaletteColors,
@@ -259,7 +263,7 @@ const App: React.FC = () => {
         if (p5ContainerRef.current) {
           canvas.parent(p5ContainerRef.current);
         }
-        p.pixelDensity(window.devicePixelRatio || 1);
+        p.pixelDensity(Math.min(window.devicePixelRatio || 1, 2));
         p.frameRate(60);
 
         const canvasElement = canvas.elt as HTMLCanvasElement;
@@ -296,7 +300,7 @@ const App: React.FC = () => {
 
         if (!currentBuffer || !prevBuffer) return;
 
-        const currentKey = `${currentParams.randomSeedValue}_${currentParams.paletteIndex}_${currentParams.backgroundColor}_${currentParams.shapeCount}_${currentParams.shapeSize}_${currentParams.shapeType}_${currentParams.shapeComplexity}`;
+        const currentKey = `${currentParams.randomSeedValue}_${currentParams.themeStyle}_${currentParams.useCustomPalette}_${currentParams.paletteIndex}_${currentParams.backgroundColor}_${currentParams.moverCount}`;
 
         // Trigger transition if key changed
         if (lastRenderKey !== "" && currentKey !== lastRenderKey) {
@@ -311,11 +315,15 @@ const App: React.FC = () => {
         // Render main artwork to currentBuffer
         currentBuffer.clear();
         renderStarterSketch(
+          p,
           currentBuffer,
           width,
           height,
           currentParams,
-          p.millis(),
+        );
+
+        const activeThemeBg = rgbToHex(
+          resolveActiveTheme(currentParams).bg,
         );
 
         // Apply visual texture effects to currentBuffer
@@ -347,7 +355,7 @@ const App: React.FC = () => {
             height,
             currentParams.cmykOffsetFactor,
             currentParams.cmykIntensity,
-            currentParams.backgroundColor,
+            activeThemeBg,
           );
         }
 
@@ -418,7 +426,7 @@ const App: React.FC = () => {
         }
 
         // Draw onto main canvas with transition
-        p.background(currentParams.backgroundColor);
+        p.background(activeThemeBg);
 
         const elapsed = p.millis() - transitionStartTime;
         const progress =
@@ -446,11 +454,13 @@ const App: React.FC = () => {
   }, []);
 
   return (
-    <div className="relative w-screen h-screen overflow-hidden bg-zinc-950">
+    <div className="relative w-screen h-screen overflow-hidden bg-[#f1f0ec]">
       <div ref={p5ContainerRef} className="absolute inset-0" />
 
       <ControlPanel
         onParamChange={handleParamChange}
+        onSelectTheme={handleSelectTheme}
+        onRearrange={handleRearrange}
         onApplyPalette={handleApplyPalette}
         onPickRandomPalette={handlePickRandomPalette}
         onShufflePaletteColors={handleShufflePaletteColors}

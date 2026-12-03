@@ -1,5 +1,9 @@
 import type p5 from "p5";
 import { PALETTES } from "../constants/palettes";
+import {
+  THEME_META_LIST,
+  getThemeColorsForParams,
+} from "../constants/themes";
 import type {
   RandomTargets,
   SketchParameters,
@@ -40,10 +44,20 @@ export function buildRandomizedParameters(
     next.canvasPadding = Math.floor(randRange(10, 80));
   }
 
+  if (targets.themeStyle) {
+    const selected = randChoice(THEME_META_LIST);
+    next.themeStyle = selected.id;
+    if (!targets.palette) {
+      next.useCustomPalette = false;
+      Object.assign(next, getThemeColorsForParams(selected.id));
+    }
+  }
+
   if (targets.palette) {
     const palIdx = randInt(0, PALETTES.length - 1);
     const pal = PALETTES[palIdx];
     next.paletteIndex = palIdx;
+    next.useCustomPalette = true;
     let colors = [...pal.colors];
 
     if (targets.paletteShuffle) {
@@ -56,23 +70,16 @@ export function buildRandomizedParameters(
     next.accentColor = colors[3]?.hex || colors[0]?.hex || "#FF0055";
   }
 
-  if (targets.shapeCount) {
-    next.shapeCount = randInt(4, 36);
+  if (targets.moverCount) {
+    next.moverCount = randInt(1, 5);
   }
 
-  if (targets.shapeSize) {
-    next.shapeSize = randInt(20, 120);
+  if (targets.fluctuation) {
+    next.fluctuation = Number(randRange(0, 1).toFixed(2));
   }
 
-  if (targets.shapeComplexity) {
-    next.shapeComplexity = randInt(3, 12);
-  }
-
-  if (targets.shapeType) {
-    const shapeTypes: Array<
-      "circle" | "rect" | "polygon" | "flower" | "spiral"
-    > = ["circle", "rect", "polygon", "flower", "spiral"];
-    next.shapeType = randChoice(shapeTypes);
+  if (targets.vibrateString) {
+    next.vibrateString = Math.random() > 0.25;
   }
 
   if (targets.randomSeed) {

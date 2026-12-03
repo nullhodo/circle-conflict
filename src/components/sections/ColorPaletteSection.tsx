@@ -90,9 +90,30 @@ export const ColorPaletteSection: React.FC<Props> = ({
         style={{ background: getPaletteGradient(currentPalette, 90) }}
       />
 
-      <div className="font-bold text-gray-900 flex items-center gap-2 text-xs pt-0.5">
-        <PaletteIcon className="w-4 h-4 text-gray-700" /> カラーパレット
-        &amp; テーマ
+      <div className="flex items-center justify-between pt-0.5">
+        <div className="font-bold text-gray-900 flex items-center gap-2 text-xs">
+          <PaletteIcon className="w-4 h-4 text-gray-700" /> カラーパレット
+          &amp; テーマ
+        </div>
+        <label
+          className="inline-flex items-center gap-1.5 cursor-pointer select-none"
+          title="OFFのときは各ビジュアルスタイル固有の配色を使用します"
+        >
+          <span className="text-[10px] font-medium text-gray-600">
+            配色上書き
+          </span>
+          <div className="relative inline-flex items-center">
+            <input
+              type="checkbox"
+              checked={params.useCustomPalette}
+              className="sr-only peer"
+              onChange={(e) =>
+                onParamChange("useCustomPalette", e.target.checked)
+              }
+            />
+            <div className="w-7 h-4 bg-gray-200/80 border border-gray-300/80 rounded-full peer peer-checked:bg-emerald-600 peer-checked:border-emerald-500 transition-colors after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-3 after:w-3 after:transition-transform peer-checked:after:translate-x-3 shadow-2xs" />
+          </div>
+        </label>
       </div>
 
       {/* Palette Selector with Color Preview Swatches */}

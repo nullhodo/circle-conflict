@@ -3,10 +3,12 @@ import type p5 from "p5";
 import type React from "react";
 import { useEffect, useRef } from "react";
 import { PALETTES } from "../constants/palettes";
+import { getThemeColorsForParams } from "../constants/themes";
 import {
   type SketchConfigFile,
   exportJsonSettings,
 } from "../core/exporter";
+import { rearrangeSimulation } from "../core/starterSketch";
 import {
   autoRandomIntervalMsAtom,
   historyPointerAtom,
@@ -16,7 +18,11 @@ import {
   randomTargetsAtom,
   sketchParamsAtom,
 } from "../state/sketchStore";
-import type { SketchParamValue, SketchParameters } from "../types/sketch";
+import type {
+  SketchParamValue,
+  SketchParameters,
+  ThemeStyleId,
+} from "../types/sketch";
 import { buildRandomizedParameters } from "../utils/randomizerUtils";
 
 interface UseSketchHandlersResult {
@@ -24,6 +30,8 @@ interface UseSketchHandlersResult {
     key: keyof SketchParameters,
     val: SketchParamValue,
   ) => void;
+  handleSelectTheme: (themeStyle: ThemeStyleId) => void;
+  handleRearrange: () => void;
   handleApplyPalette: (paletteIndex: number) => void;
   handlePickRandomPalette: () => void;
   handleShufflePaletteColors: () => void;
@@ -34,6 +42,13 @@ interface UseSketchHandlersResult {
   handleImportJson: (event: React.ChangeEvent<HTMLInputElement>) => void;
   handleExportJson: () => void;
 }
+
+const COLOR_PARAM_KEYS: ReadonlyArray<keyof SketchParameters> = [
+  "backgroundColor",
+  "primaryColor",
+  "secondaryColor",
+  "accentColor",
+];
 
 export function useSketchHandlers(
   p5InstanceRef: React.RefObject<p5 | null>,
@@ -73,10 +88,39 @@ export function useSketchHandlers(
     val: SketchParamValue,
   ) => {
     setParams((prev) => {
-      const next = { ...prev, [key]: val };
+      const next: SketchParameters = {
+        ...prev,
+        [key]: val,
+        ...(COLOR_PARAM_KEYS.includes(key)
+          ? { useCustomPalette: true }
+          : {}),
+      };
       pushHistory(next);
       return next;
     });
+  };
+
+  const handleSelectTheme = (themeStyle: ThemeStyleId) => {
+    const themeColors = getThemeColorsForParams(themeStyle);
+    setParams((prev) => {
+      const next: SketchParameters = {
+        ...prev,
+        themeStyle,
+        useCustomPalette: false,
+        ...themeColors,
+      };
+      pushHistory(next);
+      return next;
+    });
+  };
+
+  const handleRearrange = () => {
+    if (p5InstanceRef.current) {
+      rearrangeSimulation(
+        p5InstanceRef.current,
+        paramsRef.current.moverCount,
+      );
+    }
   };
 
   const handleApplyPalette = (paletteIndex: number) => {
@@ -87,6 +131,7 @@ export function useSketchHandlers(
       const next: SketchParameters = {
         ...prev,
         paletteIndex,
+        useCustomPalette: true,
         backgroundColor: colors[0]?.hex || "#FFFFFF",
         primaryColor: colors[1]?.hex || "#000000",
         secondaryColor: colors[2]?.hex || colors[1]?.hex || "#888888",
@@ -109,6 +154,7 @@ export function useSketchHandlers(
     setParams((prev) => {
       const next: SketchParameters = {
         ...prev,
+        useCustomPalette: true,
         backgroundColor: shuffled[0]?.hex || "#FFFFFF",
         primaryColor: shuffled[1]?.hex || "#000000",
         secondaryColor: shuffled[2]?.hex || shuffled[1]?.hex || "#888888",
@@ -152,6 +198,7 @@ export function useSketchHandlers(
     setParams((prev) => {
       const next: SketchParameters = {
         ...prev,
+        useCustomPalette: true,
         backgroundColor: bg,
         primaryColor: prim,
         secondaryColor: sec,
@@ -171,6 +218,10 @@ export function useSketchHandlers(
 
     setParams(nextParams);
     pushHistory(nextParams);
+
+    if (randomTargetsRef.current.randomSeed && p5InstanceRef.current) {
+      rearrangeSimulation(p5InstanceRef.current, nextParams.moverCount);
+    }
   };
 
   const handleUndo = () => {
@@ -218,7 +269,6 @@ export function useSketchHandlers(
     exportJsonSettings(params, undefined, randomTargets);
   };
 
-  // Auto random interval loop
   useEffect(() => {
     if (!isAutoRandomActive) return;
 
@@ -231,6 +281,8 @@ export function useSketchHandlers(
 
   return {
     handleParamChange,
+    handleSelectTheme,
+    handleRearrange,
     handleApplyPalette,
     handlePickRandomPalette,
     handleShufflePaletteColors,

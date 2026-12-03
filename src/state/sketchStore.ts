@@ -5,12 +5,12 @@ import type { RandomTargets, SketchParameters } from "../types/sketch";
 const DEFAULT_RANDOM_TARGETS: RandomTargets = {
   canvasAspectRatio: false,
   canvasPadding: false,
-  palette: true,
-  paletteShuffle: true,
-  shapeCount: true,
-  shapeSize: true,
-  shapeComplexity: true,
-  shapeType: true,
+  palette: false,
+  paletteShuffle: false,
+  themeStyle: true,
+  moverCount: true,
+  fluctuation: true,
+  vibrateString: true,
   randomSeed: true,
   transitionType: false,
   grain: false,
@@ -35,7 +35,7 @@ export const historyPointerAtom = atom<number>(0);
 
 export const isPanelOpenAtom = atom<boolean>(true);
 
-export interface RecordingState {
+interface RecordingState {
   isRecording: boolean;
   elapsedSeconds: number;
   isLoopMode?: boolean;

@@ -597,25 +597,25 @@ export const PALETTES: Palette[] = [
 
 export const DEFAULT_SKETCH_PARAMETERS: SketchParameters = {
   canvasAspectRatio: 1.0,
-  canvasPadding: 40,
-  backgroundColor: PALETTES[0].colors[1].hex,
-  primaryColor: PALETTES[0].colors[0].hex,
-  secondaryColor: PALETTES[0].colors[2].hex,
-  accentColor: PALETTES[0].colors[0].hex,
+  canvasPadding: 32,
+  backgroundColor: "#f1f0ec",
+  primaryColor: "#1c1d20",
+  secondaryColor: "#383a40",
+  accentColor: "#c2410c",
   paletteIndex: 0,
+  useCustomPalette: false,
   randomSeedValue: 12345,
 
-  // Custom demo parameters
-  shapeCount: 16,
-  shapeSize: 60,
-  shapeComplexity: 6,
-  animationSpeed: 1.0,
-  shapeType: "flower",
+  // Circle conflict simulation parameters
+  themeStyle: "eccentric",
+  moverCount: 3,
+  fluctuation: 0.0,
+  vibrateString: true,
 
   transitionType: "none",
   transitionDurationMs: 600,
 
-  showGrain: true,
+  showGrain: false,
   grainIntensity: 0.15,
 
   showRiso: false,

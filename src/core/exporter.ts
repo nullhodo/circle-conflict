@@ -1,5 +1,7 @@
 import type p5 from "p5";
+import { resolveActiveTheme } from "../constants/themes";
 import type { RandomTargets, SketchParameters } from "../types/sketch";
+import { rgbToHex } from "../utils/colorUtils";
 import { getFormattedDate } from "../utils/date";
 import { renderCmykPrintOverlay } from "./renderers/cmykRenderer";
 import { renderDitheringOverlay } from "./renderers/ditheringRenderer";
@@ -10,7 +12,7 @@ import { renderPaperTextureOverlay } from "./renderers/paperTextureRenderer";
 import { renderPeripheralBlurOverlay } from "./renderers/peripheralBlurRenderer";
 import { renderRisoPrintOverlay } from "./renderers/risoRenderer";
 import { renderVignetteOverlay } from "./renderers/vignetteRenderer";
-import { renderStarterSketch } from "./starterSketch";
+import { renderSimulationSnapshot } from "./starterSketch";
 
 export interface SketchConfigFile {
   version: string;
@@ -30,13 +32,16 @@ export function exportHighResImage(
   randomTargets?: RandomTargets,
 ): void {
   const timestampString = getFormattedDate();
-  const filenameBase = `p5-sketch_${timestampString}_${exportWidth}x${exportHeight}`;
+  const filenameBase = `circle-conflict_${timestampString}_${exportWidth}x${exportHeight}`;
+
+  const theme = resolveActiveTheme(params);
+  const bgHex = rgbToHex(theme.bg);
 
   const offscreenGraphics = p5Instance.createGraphics(
     exportWidth,
     exportHeight,
   );
-  offscreenGraphics.background(params.backgroundColor);
+  offscreenGraphics.background(bgHex);
 
   const currentCanvasWidth = p5Instance.width || 800;
   const scaleFactor = exportWidth / currentCanvasWidth;
@@ -44,19 +49,16 @@ export function exportHighResImage(
     JSON.stringify(params),
   ) as SketchParameters;
 
-  scaledParams.shapeSize = params.shapeSize * scaleFactor;
   scaledParams.canvasPadding = params.canvasPadding * scaleFactor;
   scaledParams.debugMode = false;
 
-  renderStarterSketch(
+  renderSimulationSnapshot(
     offscreenGraphics,
     exportWidth,
     exportHeight,
     scaledParams,
-    0,
   );
 
-  // Apply texture & print effects
   if (params.showGrain) {
     renderGrainOverlay(
       offscreenGraphics,
@@ -76,7 +78,7 @@ export function exportHighResImage(
         ? params.cmykOffsetFactor
         : 0.35,
       params.cmykIntensity !== undefined ? params.cmykIntensity : 0.9,
-      params.backgroundColor,
+      bgHex,
     );
   }
 
@@ -181,7 +183,10 @@ export function exportSvgGraphics(
   exportHeight = 1920,
 ): void {
   const timestampString = getFormattedDate();
-  const filenameBase = `p5-sketch_${timestampString}_vector`;
+  const filenameBase = `circle-conflict_${timestampString}_vector`;
+
+  const theme = resolveActiveTheme(params);
+  const bgHex = rgbToHex(theme.bg);
 
   const svgGraphics = p5Instance.createGraphics(
     exportWidth,
@@ -195,16 +200,14 @@ export function exportSvgGraphics(
   const scaledParams = JSON.parse(
     JSON.stringify(params),
   ) as SketchParameters;
-  scaledParams.shapeSize = params.shapeSize * scaleFactor;
   scaledParams.canvasPadding = params.canvasPadding * scaleFactor;
 
-  svgGraphics.background(params.backgroundColor);
-  renderStarterSketch(
+  svgGraphics.background(bgHex);
+  renderSimulationSnapshot(
     svgGraphics,
     exportWidth,
     exportHeight,
     scaledParams,
-    0,
   );
 
   p5Instance.save(svgGraphics, `${filenameBase}.svg`);
@@ -227,7 +230,7 @@ export function exportJsonSettings(
   const timestampString = getFormattedDate();
   const filename = customFilename
     ? `${customFilename}.json`
-    : `p5-sketch-settings_${timestampString}.json`;
+    : `circle-conflict-settings_${timestampString}.json`;
 
   const configData: SketchConfigFile = {
     version: "1.0.0",

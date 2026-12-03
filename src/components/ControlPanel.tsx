@@ -16,7 +16,11 @@ import {
   isPanelOpenAtom,
   isRandomTargetsModalOpenAtom,
 } from "../state/sketchStore";
-import type { SketchParamValue, SketchParameters } from "../types/sketch";
+import type {
+  SketchParamValue,
+  SketchParameters,
+  ThemeStyleId,
+} from "../types/sketch";
 import { RandomTargetsDrawer } from "./drawers/RandomTargetsDrawer";
 import { ColorPaletteSection } from "./sections/ColorPaletteSection";
 import { CustomParametersSection } from "./sections/CustomParametersSection";
@@ -29,6 +33,8 @@ interface Props {
     key: keyof SketchParameters,
     val: SketchParamValue,
   ) => void;
+  onSelectTheme: (themeStyle: ThemeStyleId) => void;
+  onRearrange: () => void;
   onApplyPalette: (idx: number) => void;
   onPickRandomPalette: () => void;
   onShufflePaletteColors: () => void;
@@ -48,6 +54,8 @@ interface Props {
 
 export const ControlPanel: React.FC<Props> = ({
   onParamChange,
+  onSelectTheme,
+  onRearrange,
   onApplyPalette,
   onPickRandomPalette,
   onShufflePaletteColors,
@@ -109,7 +117,7 @@ export const ControlPanel: React.FC<Props> = ({
           onClick={() => setIsOpen(true)}
           title="ツール設定 (H)"
           aria-label="ツール設定を開く"
-          className="absolute top-4 left-4 z-50 bg-white/70 hover:bg-white/90 text-gray-800 hover:text-gray-950 p-2.5 rounded-md shadow-lg backdrop-blur-md border border-white/50 transition-all flex items-center justify-center cursor-pointer active:scale-95"
+          className="absolute top-4 left-4 z-50 bg-white/75 hover:bg-white/95 text-gray-800 hover:text-gray-950 p-2.5 rounded-md shadow-lg backdrop-blur-md border border-gray-300/60 transition-all flex items-center justify-center cursor-pointer active:scale-95"
         >
           <SettingsIcon className="w-5 h-5" />
         </button>
@@ -128,7 +136,7 @@ export const ControlPanel: React.FC<Props> = ({
               animate={{ x: 0, opacity: 1 }}
               exit={{ x: -400, opacity: 0 }}
               transition={{ type: "spring", damping: 25, stiffness: 200 }}
-              className="w-96 h-full bg-white/65 backdrop-blur-xl text-gray-900 rounded-md shadow-2xl border border-white/50 flex flex-col overflow-hidden pointer-events-auto"
+              className="w-96 h-full bg-white/70 backdrop-blur-xl text-gray-900 rounded-md shadow-2xl border border-gray-200/70 flex flex-col overflow-hidden pointer-events-auto"
             >
               {/* Header */}
               <div className="p-3.5 border-b border-gray-200/50 flex items-center justify-between bg-white/40 backdrop-blur-md flex-shrink-0">
@@ -211,7 +219,11 @@ export const ControlPanel: React.FC<Props> = ({
               {/* Scrollable Content */}
               <div className="flex-1 overflow-y-auto p-4 space-y-6 custom-scrollbar text-xs">
                 <OperationsSection onUndo={onUndo} onRedo={onRedo} />
-                <CustomParametersSection onParamChange={onParamChange} />
+                <CustomParametersSection
+                  onParamChange={onParamChange}
+                  onSelectTheme={onSelectTheme}
+                  onRearrange={onRearrange}
+                />
                 <ColorPaletteSection
                   onApplyPalette={onApplyPalette}
                   onPickRandomPalette={onPickRandomPalette}

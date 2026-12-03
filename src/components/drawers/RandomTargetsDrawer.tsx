@@ -45,10 +45,10 @@ export const RandomTargetsDrawer: React.FC = () => {
       canvasPadding: enable,
       palette: enable,
       paletteShuffle: enable,
-      shapeCount: enable,
-      shapeSize: enable,
-      shapeComplexity: enable,
-      shapeType: enable,
+      themeStyle: enable,
+      moverCount: enable,
+      fluctuation: enable,
+      vibrateString: enable,
       randomSeed: enable,
       transitionType: enable,
       grain: enable,
@@ -75,124 +75,124 @@ export const RandomTargetsDrawer: React.FC = () => {
 
   const targetGroups: TargetGroup[] = [
     {
-      title: "キャンバス & 基本設定",
+      title: "キャンバス & 配置",
       icon: <GridIcon className="w-3.5 h-3.5" />,
       items: [
         {
           key: "canvasAspectRatio",
-          label: "描画領域の上下比率 (縦横比)",
-          desc: "アスペクト比 (0.5〜2.0) のランダム変更",
+          label: "描画領域の縦横比",
+          desc: "アスペクト比のランダム変更",
         },
         {
           key: "canvasPadding",
-          label: "キャンバス外周マージン率",
+          label: "キャンバス外周マージン",
           desc: "描画エリアの外周余白",
         },
         {
           key: "randomSeed",
-          label: "ランダムシード値",
-          desc: "プロシージャル生成の乱数シード",
+          label: "円の再配置",
+          desc: "移動する円の初期位置と速度を再生成",
         },
       ],
     },
     {
-      title: "カラーパレット & テーマ",
-      icon: <PaletteIcon className="w-3.5 h-3.5" />,
-      items: [
-        {
-          key: "palette",
-          label: "カラーパレット選定",
-          desc: "プリセット配色からのランダム選定",
-        },
-        {
-          key: "paletteShuffle",
-          label: "パレット内の配色シャッフル",
-          desc: "選択中パレットの背景・描画色の入れ替え",
-        },
-      ],
-    },
-    {
-      title: "描画スタイル & 構造",
+      title: "シミュレーション & 意匠",
       icon: <PaintbrushIcon className="w-3.5 h-3.5" />,
       items: [
         {
-          key: "shapeType",
-          label: "シェイプタイプ",
-          desc: "円、矩形、多角形、花型、スパイラル等の形状",
+          key: "themeStyle",
+          label: "ビジュアルスタイル",
+          desc: "抽象6種・造形10種のテーマ切り替え",
         },
         {
-          key: "shapeCount",
-          label: "描画オブジェクト数",
-          desc: "画面内に配置する要素の数",
+          key: "moverCount",
+          label: "円の数",
+          desc: "移動する円の数 (1〜5)",
         },
         {
-          key: "shapeSize",
-          label: "シェイプサイズ",
-          desc: "基本オブジェクトの描画スケール",
+          key: "fluctuation",
+          label: "半径のゆらぎ",
+          desc: "パーリンノイズによる半径変調強度",
         },
         {
-          key: "shapeComplexity",
-          label: "シェイプ複雑度 / 花弁数",
-          desc: "多角形の頂点数や花のパターン数",
+          key: "vibrateString",
+          label: "弦の振動",
+          desc: "衝突接線の多重正弦波振動ON/OFF",
         },
         {
           key: "transitionType",
           label: "切り替えアニメーション",
-          desc: "トランジション (クロスフェード/スライド/ズーム/ワイプ) の変更",
+          desc: "トランジション効果のランダム変更",
         },
         {
           key: "grain",
           label: "グレイン",
-          desc: "グレイン質感ON/OFFと強度の変更",
+          desc: "グレイン質感ON/OFFと強度",
           subGroup: "エフェクト",
         },
         {
           key: "halftone",
           label: "ハーフトーン",
-          desc: "ドットスクリーンのON/OFFとサイズ",
+          desc: "ドットスクリーンON/OFFとサイズ",
           subGroup: "エフェクト",
         },
         {
           key: "dithering",
           label: "ディザリング",
-          desc: "レトロゲーム風ディザリング階調のON/OFF",
+          desc: "ディザリング階調ON/OFF",
           subGroup: "エフェクト",
         },
         {
           key: "vignette",
           label: "ビネット",
-          desc: "四隅の減光ON/OFFと強度の変更",
+          desc: "周辺減光ON/OFFと強度",
           subGroup: "エフェクト",
         },
         {
           key: "peripheralBlur",
           label: "周辺ぼかし",
-          desc: "中心クリア・周辺ぼかしのON/OFFと強度の変更",
+          desc: "周辺ぼかしON/OFFと強度",
           subGroup: "エフェクト",
         },
         {
           key: "cmyk",
-          label: "開発途中：CMYK印刷",
-          desc: "4色分解・独立版ズレ係数と乗算重ね刷りのON/OFF",
-          subGroup: "エフェクト (開発途中)",
+          label: "CMYK印刷",
+          desc: "4色版ズレと重ね刷りON/OFF",
+          subGroup: "エフェクト",
         },
         {
           key: "riso",
-          label: "開発途中：リソグラフ風印刷 (Risograph)",
-          desc: "色版ズレと乗算インクカスレノイズのON/OFF",
-          subGroup: "エフェクト (開発途中)",
+          label: "リソグラフ印刷",
+          desc: "色版ズレとインクかすれON/OFF",
+          subGroup: "エフェクト",
         },
         {
           key: "inkBleed",
-          label: "開発途中：インク染み・滲み",
-          desc: "輪郭のノイズ滲み・浸透ディスプレイスメントのON/OFF",
-          subGroup: "エフェクト (開発途中)",
+          label: "インク染み・滲み",
+          desc: "輪郭滲みON/OFF",
+          subGroup: "エフェクト",
         },
         {
           key: "paperTexture",
-          label: "開発途中：和紙の質感",
-          desc: "和紙の凸凹感と陰影のON/OFF",
-          subGroup: "エフェクト (開発途中)",
+          label: "和紙の質感",
+          desc: "紙の凹凸感ON/OFF",
+          subGroup: "エフェクト",
+        },
+      ],
+    },
+    {
+      title: "カスタム配色上書き",
+      icon: <PaletteIcon className="w-3.5 h-3.5" />,
+      items: [
+        {
+          key: "palette",
+          label: "カラーパレット上書き",
+          desc: "テーマ固有色をプリセットパレットで上書き",
+        },
+        {
+          key: "paletteShuffle",
+          label: "パレット配色シャッフル",
+          desc: "選択中パレット内の色割り当てを入れ替え",
         },
       ],
     },
@@ -206,7 +206,7 @@ export const RandomTargetsDrawer: React.FC = () => {
           animate={{ x: 0, opacity: 1, scale: 1 }}
           exit={{ x: -20, opacity: 0, scale: 0.96 }}
           transition={{ type: "spring", damping: 25, stiffness: 220 }}
-          className="w-80 h-full bg-white/65 backdrop-blur-xl border border-white/50 rounded-md shadow-2xl flex flex-col text-gray-900 overflow-hidden pointer-events-auto"
+          className="w-80 h-full bg-white/75 backdrop-blur-xl border border-gray-200/80 rounded-md shadow-2xl flex flex-col text-gray-900 overflow-hidden pointer-events-auto"
         >
           {/* Header */}
           <div className="p-3.5 border-b border-gray-200/50 flex items-center justify-between bg-white/40 backdrop-blur-md">
