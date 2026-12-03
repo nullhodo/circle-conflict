@@ -113,7 +113,7 @@ export const RandomTargetsDrawer: React.FC = () => {
         {
           key: "fluctuation",
           label: "半径のゆらぎ",
-          desc: "パーリンノイズによる半径変調強度",
+          desc: "各円の大きさのバラつき幅",
         },
         {
           key: "vibrateString",

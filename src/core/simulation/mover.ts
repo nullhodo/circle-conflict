@@ -7,14 +7,14 @@ import {
 import { drawMoverTrail } from "./trailRenderer";
 
 /**
- * Moving circle entity with Perlin-noise radius modulation, trail, and directional motif.
+ * Moving circle entity with per-circle size variance, trail, and directional motif.
  */
 export class Mover {
   public pos: p5.Vector;
   public vel: p5.Vector;
   public baseR: number;
   public r: number;
-  public noiseOffset: number;
+  public sizeBias: number;
   public index: number;
   public trail: p5.Vector[];
   public impactFlash: number;
@@ -24,14 +24,14 @@ export class Mover {
     pos: p5.Vector,
     vel: p5.Vector,
     baseR: number,
-    noiseOffset: number,
+    sizeBias: number,
     index = 0,
   ) {
     this.pos = pos;
     this.vel = vel;
     this.baseR = baseR;
     this.r = baseR;
-    this.noiseOffset = noiseOffset;
+    this.sizeBias = sizeBias;
     this.index = index;
     this.trail = [];
     this.impactFlash = 0;
@@ -43,14 +43,8 @@ export class Mover {
     this.impactFlash = 1.0;
   }
 
-  public updateRadius(
-    p: p5,
-    fluctuationAmount: number,
-    frameCount: number,
-  ): void {
-    const n = p.noise(this.noiseOffset + frameCount * 0.02);
-    const mapped = n * 2 - 1;
-    const factor = 1 + fluctuationAmount * 0.5 * mapped;
+  public updateRadius(fluctuationAmount: number): void {
+    const factor = 1 + fluctuationAmount * 0.55 * this.sizeBias;
     this.r = this.baseR * factor;
   }
 
@@ -102,7 +96,7 @@ export class Mover {
       p5.Vector.add(newCenter, rel),
       this.vel.copy().mult(scaleRatio),
       newBaseRadius,
-      this.noiseOffset,
+      this.sizeBias,
       this.index,
     );
     cloned.r = this.r * scaleRatio;

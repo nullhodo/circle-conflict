@@ -39,7 +39,7 @@ export function createSafeMover(
 
   const speedScale = arenaRadius / 290;
   const vel = p5.Vector.random2D().mult(p.random(2.3, 3.7) * speedScale);
-  return new Mover(pos, vel, baseRadius, p.random(1000), index);
+  return new Mover(pos, vel, baseRadius, p.random(-1, 1), index);
 }
 
 export function resolveCircleCollision(

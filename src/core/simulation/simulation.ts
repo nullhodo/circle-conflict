@@ -23,7 +23,6 @@ export class CircleConflictSimulation {
   private baseRadius = 30;
   private prevCount = 3;
   private initialized = false;
-  private frameCounter = 0;
 
   public initMovers(p: p5, activeCount = this.prevCount): void {
     if (!this.arenaCenter) return;
@@ -120,8 +119,6 @@ export class CircleConflictSimulation {
       this.syncMoverCount(p, params.moverCount);
     }
 
-    this.frameCounter += 1;
-
     const theme = resolveActiveTheme(params);
     g.background(theme.bg[0], theme.bg[1], theme.bg[2]);
 
@@ -141,11 +138,7 @@ export class CircleConflictSimulation {
     const count = Math.min(params.moverCount, this.movers.length);
 
     for (let i = 0; i < count; i++) {
-      this.movers[i].updateRadius(
-        p,
-        params.fluctuation,
-        this.frameCounter,
-      );
+      this.movers[i].updateRadius(params.fluctuation);
       this.movers[i].move();
     }
 
