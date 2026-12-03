@@ -561,17 +561,6 @@ const DIRECTION_DRAWERS: Record<ThemeStyleId, DirectionDrawer> = {
     ctx.fillStyle = rgbStr(lunarShadow);
     ctx.fill();
     ctx.restore();
-
-    ctx.save();
-    ctx.shadowColor = rgba(lunarLight, 0.55);
-    ctx.shadowBlur = 10;
-    ctx.beginPath();
-    ctx.arc(0, 0, r - 0.5, -Math.PI * 0.36, Math.PI * 0.36);
-    ctx.strokeStyle = rgba(lunarLight, 0.95);
-    ctx.lineWidth = 1.4;
-    ctx.lineCap = "round";
-    ctx.stroke();
-    ctx.restore();
   },
 
   kanso: (ctx, r, theme) => {
