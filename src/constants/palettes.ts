@@ -598,19 +598,20 @@ export const PALETTES: Palette[] = [
 export const DEFAULT_SKETCH_PARAMETERS: SketchParameters = {
   canvasAspectRatio: 1.0,
   canvasPadding: 32,
-  backgroundColor: "#f1f0ec",
-  primaryColor: "#1c1d20",
-  secondaryColor: "#383a40",
-  accentColor: "#c2410c",
+  backgroundColor: "#08080a",
+  primaryColor: "#ece6d8",
+  secondaryColor: "#dad2c4",
+  accentColor: "#e8dec8",
   paletteIndex: 0,
   useCustomPalette: false,
   randomSeedValue: 12345,
 
   // Circle conflict simulation parameters
-  themeStyle: "eccentric",
+  themeStyle: "eclipse",
   moverCount: 3,
   fluctuation: 0.0,
   vibrateString: true,
+  impactResponsiveString: true,
 
   transitionType: "none",
   transitionDurationMs: 600,

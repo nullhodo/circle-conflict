@@ -454,7 +454,7 @@ const App: React.FC = () => {
   }, []);
 
   return (
-    <div className="relative w-screen h-screen overflow-hidden bg-[#f1f0ec]">
+    <div className="relative w-screen h-screen overflow-hidden bg-[#08080a]">
       <div ref={p5ContainerRef} className="absolute inset-0" />
 
       <ControlPanel

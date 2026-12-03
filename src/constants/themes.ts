@@ -9,16 +9,16 @@ import { applyCustomPaletteToTheme, rgbToHex } from "../utils/colorUtils";
 export const THEME_META_LIST: ThemeMeta[] = [
   // 抽象ミニマリズム系 (6種)
   {
-    id: "eccentric",
-    label: "偏心",
-    group: "abstract",
-    swatchStyle: "#c2410c",
-  },
-  {
     id: "eclipse",
     label: "月蝕",
     group: "abstract",
     swatchStyle: "#ede6d6",
+  },
+  {
+    id: "eccentric",
+    label: "偏心",
+    group: "abstract",
+    swatchStyle: "#c2410c",
   },
   {
     id: "kanso",
@@ -47,6 +47,12 @@ export const THEME_META_LIST: ThemeMeta[] = [
   },
 
   // 造形・幾何系 (10種)
+  {
+    id: "comet",
+    label: "彗星",
+    group: "geometric",
+    swatchStyle: "#a5f3fc",
+  },
   {
     id: "obsidian",
     label: "黒曜",
@@ -83,12 +89,6 @@ export const THEME_META_LIST: ThemeMeta[] = [
     label: "燕尾",
     group: "geometric",
     swatchStyle: "#d94a38",
-  },
-  {
-    id: "comet",
-    label: "彗星",
-    group: "geometric",
-    swatchStyle: "#a5f3fc",
   },
   {
     id: "prism",
