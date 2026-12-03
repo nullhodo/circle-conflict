@@ -320,10 +320,12 @@ export class VideoRecorderManager {
 
   private startTimer() {
     if (this.timerIntervalId) clearInterval(this.timerIntervalId);
+    const timerStartMs = performance.now();
 
     const updateTimer = () => {
-      const elapsedSec = Math.floor(
-        (Date.now() - this.recordingStartTimestamp) / 1000,
+      const elapsedSec = Math.max(
+        0,
+        Math.floor((performance.now() - timerStartMs) / 1000),
       );
       if (this.onStateChangeCallback) {
         this.onStateChangeCallback(this.isRecording, elapsedSec);
