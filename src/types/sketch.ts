@@ -1,7 +1,9 @@
+export type RgbColor = [number, number, number];
+
 export interface ColorItem {
   name: string;
   hex: string;
-  rgb: [number, number, number];
+  rgb: RgbColor;
 }
 
 export interface Palette {
@@ -21,6 +23,116 @@ export type TransitionType =
   | "cubeHorizontal"
   | "cubeVertical";
 
+export type ThemeStyleId =
+  | "eccentric"
+  | "eclipse"
+  | "kanso"
+  | "moire"
+  | "poise"
+  | "aura"
+  | "obsidian"
+  | "alabaster"
+  | "aurora"
+  | "bauhaus"
+  | "compass"
+  | "swallow"
+  | "comet"
+  | "prism"
+  | "cyber"
+  | "amber";
+
+export type ThemeGroup = "abstract" | "geometric";
+
+export interface TangentPalette {
+  glow: RgbColor;
+  line: RgbColor;
+  sub: RgbColor;
+  core: RgbColor;
+}
+
+export interface BauhausMoverColors {
+  lead: RgbColor;
+  side: RgbColor;
+  back: RgbColor;
+  arc: RgbColor;
+}
+
+export interface ThemeDefinition {
+  style: ThemeStyleId;
+  isLight: boolean;
+  bg: RgbColor;
+  arenaInner: RgbColor;
+  arenaOuter: RgbColor;
+  arenaStroke: RgbColor;
+  arenaGlow: RgbColor;
+  arenaAccent?: RgbColor;
+  arenaTick?: RgbColor;
+  guideLine: RgbColor;
+  moverFillInner: RgbColor;
+  moverFillOuter: RgbColor;
+  moverStroke: RgbColor;
+  moverInnerRing?: RgbColor;
+  moverFlash: RgbColor;
+  trailColor: RgbColor;
+  trailColor2?: RgbColor;
+  trailCore?: RgbColor;
+  arenaTangent: TangentPalette;
+  circleTangent: TangentPalette;
+
+  // Style-specific optional colors
+  accentOxide?: RgbColor;
+  lunarLight?: RgbColor;
+  lunarMid?: RgbColor;
+  lunarShadow?: RgbColor;
+  sumi?: RgbColor;
+  shu?: RgbColor;
+  chordBase?: RgbColor;
+  chordAccent?: RgbColor;
+  braunDark?: RgbColor;
+  braunShade?: RgbColor;
+  braunOrange?: RgbColor;
+  opalCore?: RgbColor;
+  opalMid?: RgbColor;
+  opalEdge?: RgbColor;
+  opalWarm?: RgbColor;
+  triFill?: RgbColor;
+  triFacetA?: RgbColor;
+  triFacetB?: RgbColor;
+  triFacetC?: RgbColor;
+  triAccent?: RgbColor;
+  triStroke?: RgbColor;
+  triCenter?: RgbColor;
+  triCrystalA?: RgbColor;
+  triCrystalB?: RgbColor;
+  triCrystalC?: RgbColor;
+  bauhausPalette?: BauhausMoverColors[];
+  needleNorth?: RgbColor;
+  needleNorthHi?: RgbColor;
+  needleSouth?: RgbColor;
+  needleSouthLo?: RgbColor;
+  wingTop?: RgbColor;
+  wingBottom?: RgbColor;
+  vermilion?: RgbColor;
+  cometCore?: RgbColor;
+  cometGlow?: RgbColor;
+  cometTail?: RgbColor;
+  accentBlue?: RgbColor;
+  accentRose?: RgbColor;
+  hudPrimary?: RgbColor;
+  hudAmber?: RgbColor;
+  sunTerra?: RgbColor;
+  sunGold?: RgbColor;
+  sunCream?: RgbColor;
+}
+
+export interface ThemeMeta {
+  id: ThemeStyleId;
+  label: string;
+  group: ThemeGroup;
+  swatchStyle: string;
+  ringStyle?: string;
+}
+
 export interface SketchParameters {
   // Canvas & Core
   canvasAspectRatio: number;
@@ -30,14 +142,14 @@ export interface SketchParameters {
   secondaryColor: string;
   accentColor: string;
   paletteIndex: number;
+  useCustomPalette: boolean;
   randomSeedValue: number;
 
-  // Custom Shape / Sketch Demo Parameters (Easily replaceable)
-  shapeCount: number;
-  shapeSize: number;
-  shapeComplexity: number;
-  animationSpeed: number;
-  shapeType: "circle" | "rect" | "polygon" | "flower" | "spiral";
+  // Circle Conflict Simulation Parameters
+  themeStyle: ThemeStyleId;
+  moverCount: number;
+  fluctuation: number;
+  vibrateString: boolean;
 
   // Transition
   transitionType: TransitionType;
@@ -96,10 +208,10 @@ export interface RandomTargets {
   canvasPadding: boolean;
   palette: boolean;
   paletteShuffle: boolean;
-  shapeCount: boolean;
-  shapeSize: boolean;
-  shapeComplexity: boolean;
-  shapeType: boolean;
+  themeStyle: boolean;
+  moverCount: boolean;
+  fluctuation: boolean;
+  vibrateString: boolean;
   randomSeed: boolean;
   transitionType: boolean;
   grain: boolean;
