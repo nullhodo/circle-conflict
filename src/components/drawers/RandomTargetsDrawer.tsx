@@ -49,6 +49,7 @@ export const RandomTargetsDrawer: React.FC = () => {
       moverCount: enable,
       fluctuation: enable,
       vibrateString: enable,
+      impactResponsiveString: enable,
       randomSeed: enable,
       transitionType: enable,
       grain: enable,
@@ -118,6 +119,11 @@ export const RandomTargetsDrawer: React.FC = () => {
           key: "vibrateString",
           label: "弦の振動",
           desc: "衝突接線の多重正弦波振動ON/OFF",
+        },
+        {
+          key: "impactResponsiveString",
+          label: "衝突強度に連動",
+          desc: "衝突の強さに応じた弦の長さ・振動強度の変化ON/OFF",
         },
         {
           key: "transitionType",

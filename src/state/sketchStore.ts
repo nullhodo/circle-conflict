@@ -11,6 +11,7 @@ const DEFAULT_RANDOM_TARGETS: RandomTargets = {
   moverCount: true,
   fluctuation: true,
   vibrateString: true,
+  impactResponsiveString: false,
   randomSeed: true,
   transitionType: false,
   grain: false,

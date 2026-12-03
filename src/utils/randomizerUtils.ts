@@ -82,6 +82,10 @@ export function buildRandomizedParameters(
     next.vibrateString = Math.random() > 0.25;
   }
 
+  if (targets.impactResponsiveString) {
+    next.impactResponsiveString = Math.random() > 0.3;
+  }
+
   if (targets.randomSeed) {
     next.randomSeedValue = Math.floor(randRange(1, 999999));
   }

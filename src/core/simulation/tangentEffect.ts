@@ -12,10 +12,11 @@ export class TangentEffect {
   public dir: p5.Vector;
   public normal: p5.Vector;
   public alpha: number;
-  public halfLength: number;
+  public baseHalfLength: number;
   public type: CollisionKind;
   public age: number;
-  public initialAmplitude: number;
+  public scaleFactor: number;
+  public impactFactor: number;
 
   constructor(
     contactPoint: p5.Vector,
@@ -29,14 +30,15 @@ export class TangentEffect {
     this.dir = tangentDir;
     this.normal = new p5.Vector(-tangentDir.y, tangentDir.x);
     this.alpha = 255;
-    this.halfLength = halfLength;
+    this.baseHalfLength = halfLength;
     this.type = type;
     this.age = 0;
 
-    const scaleFactor = arenaRadius / 290;
-    const clampedSpeed = Math.max(1.2, Math.min(7.5, impactSpeed));
-    const normSpeed = (clampedSpeed - 1.2) / (7.5 - 1.2);
-    this.initialAmplitude = (7.0 + normSpeed * (19.0 - 7.0)) * scaleFactor;
+    this.scaleFactor = arenaRadius / 290;
+    const normalizedSpeed =
+      impactSpeed / Math.max(0.001, this.scaleFactor);
+    const clampedSpeed = Math.max(0.5, Math.min(7.0, normalizedSpeed));
+    this.impactFactor = (clampedSpeed - 0.5) / (7.0 - 0.5);
   }
 
   public update(): void {
@@ -55,8 +57,8 @@ export class TangentEffect {
   ): void {
     const rel = p5.Vector.sub(this.pos, prevCenter).mult(scaleRatio);
     this.pos = p5.Vector.add(newCenter, rel);
-    this.halfLength *= scaleRatio;
-    this.initialAmplitude *= scaleRatio;
+    this.baseHalfLength *= scaleRatio;
+    this.scaleFactor *= scaleRatio;
   }
 
   public cloneScaled(
@@ -70,16 +72,32 @@ export class TangentEffect {
     cloned.dir = this.dir.copy();
     cloned.normal = this.normal.copy();
     cloned.alpha = this.alpha;
-    cloned.halfLength = this.halfLength * scaleRatio;
+    cloned.baseHalfLength = this.baseHalfLength * scaleRatio;
     cloned.type = this.type;
     cloned.age = this.age;
-    cloned.initialAmplitude = this.initialAmplitude * scaleRatio;
+    cloned.scaleFactor = this.scaleFactor * scaleRatio;
+    cloned.impactFactor = this.impactFactor;
     return cloned;
+  }
+
+  private getEffectiveHalfLength(impactResponsiveString: boolean): number {
+    if (!impactResponsiveString) {
+      return this.baseHalfLength;
+    }
+    return this.baseHalfLength * (0.45 + this.impactFactor * 1.1);
+  }
+
+  private getEffectiveAmplitude(impactResponsiveString: boolean): number {
+    const baseAmp = impactResponsiveString
+      ? 4.5 + this.impactFactor * 19.5
+      : 13.0;
+    return baseAmp * this.scaleFactor;
   }
 
   private getDisplacement(
     u: number,
     vibrateString: boolean,
+    amplitude: number,
     phaseShift = 0,
     harmonicBoost = 1.0,
   ): number {
@@ -122,18 +140,19 @@ export class TangentEffect {
       Math.sin(distFromCenter * 11.5 - t * 1.55) *
       Math.exp(-0.075 * t);
 
-    return (
-      this.initialAmplitude *
-      (mode1 + mode3 + mode5 + mode7 + travelingWave)
-    );
+    return amplitude * (mode1 + mode3 + mode5 + mode7 + travelingWave);
   }
 
   public display(
     ctx: CanvasRenderingContext2D,
     theme: ThemeDefinition,
     vibrateString: boolean,
+    impactResponsiveString = true,
   ): void {
-    const halfOffset = this.dir.copy().mult(this.halfLength);
+    const halfLength = this.getEffectiveHalfLength(impactResponsiveString);
+    const amplitude = this.getEffectiveAmplitude(impactResponsiveString);
+
+    const halfOffset = this.dir.copy().mult(halfLength);
     const p1 = p5.Vector.sub(this.pos, halfOffset);
     const p2 = p5.Vector.add(this.pos, halfOffset);
 
@@ -168,10 +187,11 @@ export class TangentEffect {
       ctx.beginPath();
       for (let i = 0; i <= segments; i++) {
         const u = i / segments;
-        const offsetAlong = (u - 0.5) * 2 * this.halfLength;
+        const offsetAlong = (u - 0.5) * 2 * halfLength;
         const disp = this.getDisplacement(
           u,
           vibrateString,
+          amplitude,
           phaseShift,
           harmonicBoost,
         );

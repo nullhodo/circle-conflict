@@ -167,6 +167,28 @@ export const CustomParametersSection: React.FC<Props> = ({
             <div className="w-9 h-5 bg-gray-200/80 border border-gray-300/80 rounded-full peer peer-checked:bg-emerald-600 peer-checked:border-emerald-500 transition-colors after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-transform peer-checked:after:translate-x-4 shadow-2xs" />
           </label>
         </div>
+
+        {/* Impact-Responsive String Toggle */}
+        <div className="flex items-center justify-between">
+          <span className="text-gray-700 font-semibold text-xs">
+            衝突強度に連動
+          </span>
+          <label
+            className="relative inline-flex items-center cursor-pointer select-none"
+            title="衝突の強さに応じて弦の長さと振動の強さを変化させます"
+          >
+            <input
+              type="checkbox"
+              checked={params.impactResponsiveString}
+              aria-label="衝突の強さに応じて弦の長さと振動の強さを変える"
+              className="sr-only peer"
+              onChange={(e) =>
+                onParamChange("impactResponsiveString", e.target.checked)
+              }
+            />
+            <div className="w-9 h-5 bg-gray-200/80 border border-gray-300/80 rounded-full peer peer-checked:bg-emerald-600 peer-checked:border-emerald-500 transition-colors after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-transform peer-checked:after:translate-x-4 shadow-2xs" />
+          </label>
+        </div>
       </div>
     </div>
   );

@@ -150,6 +150,7 @@ export interface SketchParameters {
   moverCount: number;
   fluctuation: number;
   vibrateString: boolean;
+  impactResponsiveString: boolean;
 
   // Transition
   transitionType: TransitionType;
@@ -212,6 +213,7 @@ export interface RandomTargets {
   moverCount: boolean;
   fluctuation: boolean;
   vibrateString: boolean;
+  impactResponsiveString: boolean;
   randomSeed: boolean;
   transitionType: boolean;
   grain: boolean;

@@ -171,7 +171,12 @@ export class CircleConflictSimulation {
 
     for (let i = this.tangents.length - 1; i >= 0; i--) {
       this.tangents[i].update();
-      this.tangents[i].display(ctx, theme, params.vibrateString);
+      this.tangents[i].display(
+        ctx,
+        theme,
+        params.vibrateString,
+        params.impactResponsiveString,
+      );
       if (this.tangents[i].isDead()) {
         this.tangents.splice(i, 1);
       }
@@ -229,7 +234,12 @@ export class CircleConflictSimulation {
         targetCenter,
         scaleRatio,
       );
-      scaledTangent.display(ctx, theme, params.vibrateString);
+      scaledTangent.display(
+        ctx,
+        theme,
+        params.vibrateString,
+        params.impactResponsiveString,
+      );
     }
 
     const count = Math.min(params.moverCount, this.movers.length);
