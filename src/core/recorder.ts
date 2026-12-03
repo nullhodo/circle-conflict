@@ -1,23 +1,25 @@
 import * as Mp4Muxer from "mp4-muxer";
 import { getFormattedDate } from "../utils/date";
 
+interface CanvasVideoTrack extends MediaStreamTrack {
+  requestFrame?: () => void;
+}
+
 export class VideoRecorderManager {
   private isRecording = false;
   private canvasElement: HTMLCanvasElement | null = null;
-  private animationFrameId: number | null = null;
+  private readonly targetFps = 60;
 
   // mp4-muxer / WebCodecs properties
   private muxer: Mp4Muxer.Muxer<Mp4Muxer.ArrayBufferTarget> | null = null;
   private videoEncoder: VideoEncoder | null = null;
-  private recordingStartTimestamp = 0;
-  private lastCapturedTimestamp = 0;
-  private lastEncodedMicroseconds = -1;
   private frameCounter = 0;
   private encodedChunkCount = 0;
   private pendingDurations = new Map<number, number>();
 
   // Fallback MediaRecorder properties
   private mediaRecorder: MediaRecorder | null = null;
+  private mediaStreamTrack: CanvasVideoTrack | null = null;
   private recordedChunks: Blob[] = [];
 
   private onStateChangeCallback?: (
@@ -70,7 +72,7 @@ export class VideoRecorderManager {
               if (!this.muxer) return;
               const fallbackDuration =
                 this.pendingDurations.get(chunk.timestamp) ??
-                Math.round(1_000_000 / 60);
+                Math.round(1_000_000 / this.targetFps);
               this.pendingDurations.delete(chunk.timestamp);
 
               if (
@@ -105,7 +107,7 @@ export class VideoRecorderManager {
           width: roundedWidth,
           height: roundedHeight,
           bitrate: 15_000_000,
-          framerate: 60,
+          framerate: this.targetFps,
         };
 
         const support =
@@ -119,20 +121,16 @@ export class VideoRecorderManager {
             width: roundedWidth,
             height: roundedHeight,
             bitrate: 15_000_000,
-            framerate: 60,
+            framerate: this.targetFps,
           });
         }
 
         this.isRecording = true;
-        this.recordingStartTimestamp = performance.now();
-        this.lastCapturedTimestamp = performance.now();
-        this.lastEncodedMicroseconds = -1;
         this.frameCounter = 0;
         this.encodedChunkCount = 0;
         this.pendingDurations.clear();
 
         this.startTimer();
-        this.captureFrameLoop();
         return true;
       } catch (err) {
         console.warn(
@@ -145,7 +143,17 @@ export class VideoRecorderManager {
     // Fallback: MediaRecorder WebM
     try {
       console.log("[MediaRecorder] Initializing 60fps WebM recording...");
-      const stream = this.canvasElement.captureStream(60);
+      const manualStream = this.canvasElement.captureStream(0);
+      const track = manualStream.getVideoTracks()[0] as
+        | CanvasVideoTrack
+        | undefined;
+      const supportsManualFrame =
+        typeof track?.requestFrame === "function";
+
+      const stream = supportsManualFrame
+        ? manualStream
+        : this.canvasElement.captureStream(this.targetFps);
+      this.mediaStreamTrack = supportsManualFrame ? (track ?? null) : null;
       this.recordedChunks = [];
 
       const mimeType = MediaRecorder.isTypeSupported(
@@ -171,7 +179,6 @@ export class VideoRecorderManager {
 
       this.mediaRecorder.start(100);
       this.isRecording = true;
-      this.recordingStartTimestamp = Date.now();
 
       this.startTimer();
       return true;
@@ -181,51 +188,30 @@ export class VideoRecorderManager {
     }
   }
 
-  private captureFrameLoop = () => {
-    if (!this.isRecording || !this.canvasElement || !this.videoEncoder)
-      return;
+  /**
+   * Captures the current rendered canvas frame synchronously at the end of each p5 draw() call
+   * using fixed 60fps CFR timestamps so no rendered frame is dropped or duplicated.
+   */
+  public captureFrame(): void {
+    if (!this.isRecording || !this.canvasElement) return;
 
-    const now = performance.now();
-    const elapsedSinceLastFrame = now - this.lastCapturedTimestamp;
-    const targetInterval = 1000 / 60; // 16.666ms (60fps)
+    if (this.videoEncoder) {
+      if (this.videoEncoder.state !== "configured") return;
 
-    if (
-      this.frameCounter === 0 ||
-      elapsedSinceLastFrame >= targetInterval - 1
-    ) {
       try {
-        let frameTimestampMicroseconds = 0;
-        let frameDurationMicroseconds = Math.round(1_000_000 / 60);
-        if (this.frameCounter === 0) {
-          this.recordingStartTimestamp = now;
-          frameTimestampMicroseconds = 0;
-          this.lastEncodedMicroseconds = 0;
-        } else {
-          const rawMicroseconds = Math.round(
-            (now - this.recordingStartTimestamp) * 1000,
-          );
-          // Ensure strictly monotonically increasing timestamps for video encoder
-          frameTimestampMicroseconds = Math.max(
-            rawMicroseconds,
-            this.lastEncodedMicroseconds + 1000,
-          );
-          frameDurationMicroseconds = Math.max(
-            1000,
-            frameTimestampMicroseconds - this.lastEncodedMicroseconds,
-          );
-          this.lastEncodedMicroseconds = frameTimestampMicroseconds;
-        }
-        this.lastCapturedTimestamp = now;
-        this.pendingDurations.set(
-          frameTimestampMicroseconds,
-          frameDurationMicroseconds,
+        const timestamp = Math.round(
+          (this.frameCounter * 1_000_000) / this.targetFps,
         );
+        const nextTimestamp = Math.round(
+          ((this.frameCounter + 1) * 1_000_000) / this.targetFps,
+        );
+        const duration = Math.max(1000, nextTimestamp - timestamp);
+        this.pendingDurations.set(timestamp, duration);
 
-        const keyFrame = this.frameCounter % 60 === 0;
-
+        const keyFrame = this.frameCounter % this.targetFps === 0;
         const videoFrame = new VideoFrame(this.canvasElement, {
-          timestamp: frameTimestampMicroseconds,
-          duration: frameDurationMicroseconds,
+          timestamp,
+          duration,
         });
 
         this.videoEncoder.encode(videoFrame, { keyFrame });
@@ -235,10 +221,13 @@ export class VideoRecorderManager {
       } catch (e) {
         console.error("[mp4-muxer] Error encoding frame:", e);
       }
+      return;
     }
 
-    this.animationFrameId = requestAnimationFrame(this.captureFrameLoop);
-  };
+    if (this.mediaStreamTrack?.requestFrame) {
+      this.mediaStreamTrack.requestFrame();
+    }
+  }
 
   public async stopRecording(
     customFilename?: string,
@@ -247,11 +236,6 @@ export class VideoRecorderManager {
 
     this.isRecording = false;
     this.stopTimer();
-
-    if (this.animationFrameId !== null) {
-      cancelAnimationFrame(this.animationFrameId);
-      this.animationFrameId = null;
-    }
 
     if (this.videoEncoder && this.muxer) {
       try {
@@ -299,6 +283,7 @@ export class VideoRecorderManager {
     if (this.mediaRecorder && this.mediaRecorder.state !== "inactive") {
       this.mediaRecorder.stop();
     }
+    this.mediaStreamTrack = null;
     return null;
   }
 

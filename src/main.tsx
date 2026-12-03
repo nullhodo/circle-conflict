@@ -441,6 +441,8 @@ const App: React.FC = () => {
           progress,
           currentParams.transitionType,
         );
+
+        recorderRef.current?.captureFrame();
       };
     };
 
