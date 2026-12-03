@@ -13,6 +13,8 @@ export class VideoRecorderManager {
   private lastCapturedTimestamp = 0;
   private lastEncodedMicroseconds = -1;
   private frameCounter = 0;
+  private encodedChunkCount = 0;
+  private pendingDurations = new Map<number, number>();
 
   // Fallback MediaRecorder properties
   private mediaRecorder: MediaRecorder | null = null;
@@ -65,7 +67,30 @@ export class VideoRecorderManager {
         this.videoEncoder = new VideoEncoder({
           output: (chunk, meta) => {
             try {
-              this.muxer?.addVideoChunk(chunk, meta);
+              if (!this.muxer) return;
+              const fallbackDuration =
+                this.pendingDurations.get(chunk.timestamp) ??
+                Math.round(1_000_000 / 60);
+              this.pendingDurations.delete(chunk.timestamp);
+
+              if (
+                typeof chunk.duration === "number" &&
+                Number.isFinite(chunk.duration) &&
+                chunk.duration >= 0
+              ) {
+                this.muxer.addVideoChunk(chunk, meta);
+              } else {
+                const data = new Uint8Array(chunk.byteLength);
+                chunk.copyTo(data);
+                this.muxer.addVideoChunkRaw(
+                  data,
+                  chunk.type,
+                  chunk.timestamp,
+                  fallbackDuration,
+                  meta,
+                );
+              }
+              this.encodedChunkCount++;
             } catch (err) {
               console.error("[mp4-muxer addVideoChunk error]", err);
             }
@@ -103,6 +128,8 @@ export class VideoRecorderManager {
         this.lastCapturedTimestamp = performance.now();
         this.lastEncodedMicroseconds = -1;
         this.frameCounter = 0;
+        this.encodedChunkCount = 0;
+        this.pendingDurations.clear();
 
         this.startTimer();
         this.captureFrameLoop();
@@ -168,6 +195,7 @@ export class VideoRecorderManager {
     ) {
       try {
         let frameTimestampMicroseconds = 0;
+        let frameDurationMicroseconds = Math.round(1_000_000 / 60);
         if (this.frameCounter === 0) {
           this.recordingStartTimestamp = now;
           frameTimestampMicroseconds = 0;
@@ -181,14 +209,23 @@ export class VideoRecorderManager {
             rawMicroseconds,
             this.lastEncodedMicroseconds + 1000,
           );
+          frameDurationMicroseconds = Math.max(
+            1000,
+            frameTimestampMicroseconds - this.lastEncodedMicroseconds,
+          );
           this.lastEncodedMicroseconds = frameTimestampMicroseconds;
         }
         this.lastCapturedTimestamp = now;
+        this.pendingDurations.set(
+          frameTimestampMicroseconds,
+          frameDurationMicroseconds,
+        );
 
         const keyFrame = this.frameCounter % 60 === 0;
 
         const videoFrame = new VideoFrame(this.canvasElement, {
           timestamp: frameTimestampMicroseconds,
+          duration: frameDurationMicroseconds,
         });
 
         this.videoEncoder.encode(videoFrame, { keyFrame });
@@ -222,6 +259,12 @@ export class VideoRecorderManager {
           "[mp4-muxer] Flushing VideoEncoder and finalizing MP4...",
         );
         await this.videoEncoder.flush();
+        if (this.encodedChunkCount === 0) {
+          console.warn(
+            "[mp4-muxer] No video chunks encoded, skipping save.",
+          );
+          return null;
+        }
         this.muxer.finalize();
 
         const { buffer } = this.muxer.target;
@@ -248,6 +291,7 @@ export class VideoRecorderManager {
         }
         this.videoEncoder = null;
         this.muxer = null;
+        this.pendingDurations.clear();
       }
       return null;
     }
